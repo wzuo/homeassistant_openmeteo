@@ -1,0 +1,37 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up OpenMeteo Forecast",
+        "description": "Set the forecast location, local time zone, and language.",
+        "data": {
+          "name": "Location name",
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "time_zone": "Time zone (e.g. Europe/Warsaw)",
+          "language": "Forecast language"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the forecast location or language",
+        "data": {
+          "name": "Location name",
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "time_zone": "Time zone (e.g. Europe/Warsaw)",
+          "language": "Forecast language"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not retrieve a forecast from Open-Meteo. Check your connection and location.",
+      "invalid_language": "Choose English or Polish.",
+      "invalid_time_zone": "Enter an IANA time zone such as Europe/Warsaw.",
+      "required": "This field is required."
+    },
+    "abort": {
+      "already_configured": "OpenMeteo Forecast is already configured.",
+      "reconfigure_successful": "Forecast settings updated."
+    }
+  }
+}

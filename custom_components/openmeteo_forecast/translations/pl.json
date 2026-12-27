@@ -1,0 +1,37 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Skonfiguruj OpenMeteo Forecast",
+        "description": "Ustaw lokalizację, strefę czasową i język prognozy.",
+        "data": {
+          "name": "Nazwa lokalizacji",
+          "latitude": "Szerokość geograficzna",
+          "longitude": "Długość geograficzna",
+          "time_zone": "Strefa czasowa (np. Europe/Warsaw)",
+          "language": "Język prognozy"
+        }
+      },
+      "reconfigure": {
+        "title": "Zmień lokalizację lub język prognozy",
+        "data": {
+          "name": "Nazwa lokalizacji",
+          "latitude": "Szerokość geograficzna",
+          "longitude": "Długość geograficzna",
+          "time_zone": "Strefa czasowa (np. Europe/Warsaw)",
+          "language": "Język prognozy"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie udało się pobrać prognozy z Open-Meteo. Sprawdź połączenie i lokalizację.",
+      "invalid_language": "Wybierz język angielski lub polski.",
+      "invalid_time_zone": "Wpisz strefę czasową IANA, np. Europe/Warsaw.",
+      "required": "To pole jest wymagane."
+    },
+    "abort": {
+      "already_configured": "Integracja OpenMeteo Forecast jest już skonfigurowana.",
+      "reconfigure_successful": "Ustawienia prognozy zostały zaktualizowane."
+    }
+  }
+}

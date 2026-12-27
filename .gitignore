@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.swp
+*.swo
+.env
+.env.*
+/.aws/
+/.storage/
+/configuration.yaml
+/secrets.yaml
+/home-assistant.log*
+/home-assistant_v2.db*
+/dist/
+preview/

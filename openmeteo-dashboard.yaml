@@ -1,0 +1,131 @@
+views:
+  - title: OpenMeteo Forecast
+    path: prognoza
+    icon: mdi:weather-partly-cloudy
+    type: panel
+    cards:
+      - type: markdown
+        entity_id: sensor.openmeteo_forecast
+        content: |
+          {%- set entity = 'sensor.openmeteo_forecast' -%}
+          {%- set language = state_attr(entity, 'language') -%}
+          {%- set is_polish = language != 'en' -%}
+          {%- set text = {
+            'forecast': 'Prognoza',
+            'today': 'Dziś',
+            'tomorrow': 'Jutro',
+            'sun': 'Słońce (szacunek)',
+            'rain': 'Możliwy deszcz',
+            'precipitation': 'Suma opadu',
+            'probability': 'Szansa opadu (maks. godz.)',
+            'temperature': 'Temperatura min / maks.',
+            'gusts': 'Porywy wiatru min / maks.',
+            'frost': 'Przymrozki',
+            'hours': 'godz.',
+            'missing': 'Brak danych',
+            'incomplete': 'Brak pełnych danych',
+            'no_rain': 'Bez deszczu',
+            'partial': ' (częściowo)',
+            'yes': 'Tak',
+            'no': 'Nie',
+            'partial_both': 'Niepełna prognoza na dziś i jutro.',
+            'partial_today': 'Niepełna prognoza na dziś.',
+            'partial_tomorrow': 'Niepełna prognoza na jutro.',
+            'partial_note': 'Podane wartości dotyczą dostępnych godzin.',
+            'attribution': 'Dane pogodowe Open-Meteo',
+          } if is_polish else {
+            'forecast': 'Forecast',
+            'today': 'Today',
+            'tomorrow': 'Tomorrow',
+            'sun': 'Sunshine (estimate)',
+            'rain': 'Possible rain',
+            'precipitation': 'Total precipitation',
+            'probability': 'Precipitation chance (hourly max)',
+            'temperature': 'Temperature min / max',
+            'gusts': 'Wind gusts min / max',
+            'frost': 'Frost',
+            'hours': 'h',
+            'missing': 'No data',
+            'incomplete': 'Incomplete data',
+            'no_rain': 'No rain',
+            'partial': ' (partial)',
+            'yes': 'Yes',
+            'no': 'No',
+            'partial_both': 'The forecast is incomplete for today and tomorrow.',
+            'partial_today': 'The forecast is incomplete for today.',
+            'partial_tomorrow': 'The forecast is incomplete for tomorrow.',
+            'partial_note': 'Values cover the available hours.',
+            'attribution': 'Weather data by Open-Meteo',
+          } -%}
+          {%- macro date_label(date) -%}
+            {{ date[8:10] ~ '.' ~ date[5:7] if is_polish else date }}
+          {%- endmacro -%}
+          {%- macro number(value) -%}
+            {%- set formatted = '%.1f' | format(value) -%}
+            {{ formatted | replace('.', ',') if is_polish else formatted }}
+          {%- endmacro -%}
+          {%- macro minmax(low, high, unit) -%}
+            {{ number(low) ~ ' / ' ~ number(high) ~ ' ' ~ unit if low is not none else text.missing }}
+          {%- endmacro -%}
+          {%- macro sun(day) -%}
+            {%- if day.sun_hours is none or (not day.sun_periods and not day.sun_complete) -%}
+              {{ text.incomplete }}
+            {%- elif day.sun_periods -%}
+              **{{ number(day.sun_hours) }} {{ text.hours }}**<br>{{ day.sun_periods | join(', ') }}
+            {%- else -%}
+              0 {{ text.hours }}
+            {%- endif -%}
+          {%- endmacro -%}
+          {%- macro rain(day) -%}
+            {{ day.rain_periods | join(', ') if day.rain_periods else
+               (text.no_rain if day.rain_complete else text.incomplete) }}
+          {%- endmacro -%}
+          {%- macro precipitation(day) -%}
+            {%- set amount = day.get('precipitation_mm') -%}
+            {%- if amount is none -%}
+              {{ text.missing }}
+            {%- else -%}
+              {{ number(amount) }} mm{{ text.partial if not day.precipitation_complete else '' }}
+            {%- endif -%}
+          {%- endmacro -%}
+          {%- macro probability(day) -%}
+            {%- set percent = day.get('precipitation_probability_max') -%}
+            {{ percent ~ '%' if percent is not none else text.missing }}
+          {%- endmacro -%}
+          {%- macro frost(day) -%}
+            {%- if day.frost is none -%}
+              {{ text.incomplete }}
+            {%- elif day.frost -%}
+              **{{ text.yes }}**{{ '<br>' ~ (day.frost_periods | join(', ')) if day.get('frost_periods') else '' }}
+            {%- else -%}
+              {{ text.no }}
+            {%- endif -%}
+          {%- endmacro -%}
+          {%- if has_value(entity) -%}
+          {%- set today = state_attr(entity, 'today') -%}
+          {%- set tomorrow = state_attr(entity, 'tomorrow') -%}
+          ## {{ state_attr(entity, 'location') | e }}
+
+          Open-Meteo · {{ state_attr(entity, 'time_zone') }}
+
+          | {{ text.forecast }} | {{ text.today }} · {{ date_label(today.date) }} | {{ text.tomorrow }} · {{ date_label(tomorrow.date) }} |
+          | :-- | :-- | :-- |
+          | {{ text.sun }} | {{ sun(today) }} | {{ sun(tomorrow) }} |
+          | {{ text.rain }} | {{ rain(today) }} | {{ rain(tomorrow) }} |
+          | {{ text.precipitation }} | {{ precipitation(today) }} | {{ precipitation(tomorrow) }} |
+          | {{ text.probability }} | {{ probability(today) }} | {{ probability(tomorrow) }} |
+          | {{ text.temperature }} | {{ minmax(today.temperature_min, today.temperature_max, '°C') }} | {{ minmax(tomorrow.temperature_min, tomorrow.temperature_max, '°C') }} |
+          | {{ text.gusts }} | {{ minmax(today.gust_min, today.gust_max, 'km/h') }} | {{ minmax(tomorrow.gust_min, tomorrow.gust_max, 'km/h') }} |
+          | {{ text.frost }} | {{ frost(today) }} | {{ frost(tomorrow) }} |
+
+          {%- if today.partial or tomorrow.partial %}
+
+          *{{ text.partial_both if today.partial and tomorrow.partial else (text.partial_today if today.partial else text.partial_tomorrow) }} {{ text.partial_note }}*
+          {%- endif %}
+
+          [{{ text.attribution }}](https://open-meteo.com/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+          {%- elif states(entity) == 'unavailable' -%}
+          Forecast is temporarily unavailable.<br>Prognoza jest chwilowo niedostępna.
+          {%- else -%}
+          Add **OpenMeteo Forecast** in Home Assistant settings.<br>Dodaj integrację **OpenMeteo Forecast** w ustawieniach Home Assistanta.
+          {%- endif %}
